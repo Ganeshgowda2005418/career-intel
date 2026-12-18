@@ -1,0 +1,15 @@
+const {test} = require('node:test')
+const assert = require('node:assert/strict')
+const {region,level,inIndia} = require('../dist/routes/discovery')
+test('city aliases and country boundaries',()=>{
+  assert.equal(region('Bangalore'),region('Bengaluru'))
+  assert.equal(region('Gurgaon'),region('Gurugram'))
+  assert.ok(inIndia('Pune'))
+  assert.ok(!inIndia('Indianapolis'))
+})
+test('experience evidence',()=>{
+  assert.equal(level('Security Engineer Intern',''),'Internship')
+  assert.equal(level('Engineer','0-2 years of experience'),'Fresher')
+  assert.equal(level('Engineer','5+ years of experience'),'Senior')
+  assert.equal(level('Engineer',''),'Unspecified')
+})

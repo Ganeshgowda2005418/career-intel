@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+python-multipart
+PyMuPDF
+sentence-transformers
+scikit-learn
+numpy
+pytest
+
+httpx

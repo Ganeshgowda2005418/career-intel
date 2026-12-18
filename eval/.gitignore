@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+.env
+eval/resume.txt
+eval/labels_first_pass.json

@@ -1,0 +1,41 @@
+name: career-intel
+services:
+  mongo:
+    image: mongo:7
+    volumes:
+      - career-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 8s
+      retries: 12
+  ml:
+    build: ./ml-service
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      retries: 18
+  api:
+    build: ./api
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in the root .env}
+      MONGO_URL: mongodb://mongo:27017/career-intel
+      ML_URL: http://ml:8000
+    depends_on:
+      mongo: {condition: service_healthy}
+      ml: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:4000/health').then(r=>r.json()).then(d=>process.exit(d.ml?.status==='ok'?0:1))"]
+      interval: 10s
+      retries: 10
+  web:
+    build: ./web
+    ports: ["127.0.0.1:3000:80"]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","wget","-qO-","http://127.0.0.1/health"]
+      interval: 10s
+      retries: 8
+volumes:
+  career-data:
